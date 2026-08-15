@@ -1,0 +1,5 @@
+{
+  "$schema": "https://antigravity.google/schemas/v1/plugin.json",
+  "name": "grill-me",
+  "description": "Help developers using coding agents retain solution knowledge by quizzing them on the code they maintain."
+}

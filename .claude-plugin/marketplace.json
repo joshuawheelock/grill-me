@@ -1,0 +1,24 @@
+{
+  "name": "grill-me",
+  "owner": {
+    "name": "Joshua Wheelock",
+    "url": "https://github.com/joshuawheelock"
+  },
+  "description": "Tools that help developers retain system knowledge while using coding agents.",
+  "plugins": [
+    {
+      "name": "grill-me",
+      "source": "./",
+      "description": "Help developers using coding agents retain solution knowledge by quizzing them on the code they maintain.",
+      "category": "Developer Tools",
+      "tags": [
+        "agent-skills",
+        "claude-code",
+        "codebase",
+        "codex",
+        "quiz",
+        "learning"
+      ]
+    }
+  ]
+}

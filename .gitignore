@@ -1,0 +1,6 @@
+# Preserve the full-resolution source artwork locally without committing it.
+/grill-me.png
+
+# Python validation artifacts.
+__pycache__/
+*.py[cod]

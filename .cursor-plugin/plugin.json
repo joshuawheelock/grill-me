@@ -1,0 +1,29 @@
+{
+  "name": "grill-me",
+  "displayName": "Grill Me",
+  "version": "0.1.0",
+  "description": "Help developers using coding agents retain solution knowledge by quizzing them on the code they maintain.",
+  "author": {
+    "name": "Joshua Wheelock"
+  },
+  "homepage": "https://github.com/joshuawheelock/grill-me#readme",
+  "repository": "https://github.com/joshuawheelock/grill-me",
+  "license": "MIT",
+  "logo": "assets/grill-me.png",
+  "keywords": [
+    "agent-skills",
+    "codebase",
+    "cursor",
+    "quiz",
+    "learning",
+    "developer-tools"
+  ],
+  "category": "developer-tools",
+  "tags": [
+    "agent-skills",
+    "codebase",
+    "quiz",
+    "learning"
+  ],
+  "skills": "./skills/"
+}

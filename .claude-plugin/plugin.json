@@ -1,0 +1,23 @@
+{
+  "$schema": "https://json.schemastore.org/claude-code-plugin-manifest.json",
+  "name": "grill-me",
+  "displayName": "Grill Me",
+  "version": "0.1.0",
+  "description": "Help developers using coding agents retain solution knowledge by quizzing them on the code they maintain.",
+  "author": {
+    "name": "Joshua Wheelock",
+    "url": "https://github.com/joshuawheelock"
+  },
+  "homepage": "https://github.com/joshuawheelock/grill-me#readme",
+  "repository": "https://github.com/joshuawheelock/grill-me",
+  "license": "MIT",
+  "keywords": [
+    "agent-skills",
+    "claude-code",
+    "codebase",
+    "codex",
+    "quiz",
+    "learning",
+    "developer-tools"
+  ]
+}
