@@ -1,6 +1,6 @@
 # Token-Efficient Question Selection
 
-> Status: Implemented after `v0.1.0` in `skills/grill-me/scripts/pick_quiz_file.py`.
+> Status: Implemented after `v0.1.0` as native helpers in `skills/grill-me/bin/`, with source in `cmd/pick-quiz-file/`.
 
 ## Opportunity
 
@@ -12,7 +12,7 @@ The existing repository-wide workflow should remain available as a fallback.
 
 ## Proposed workflow
 
-1. Run the skill-bundled `scripts/pick_quiz_file.py` against the current repository.
+1. Run the skill-bundled native helper for the current OS and architecture against the current repository.
 2. Build the candidate file array inside the script.
 3. Exclude dependencies, generated output, binaries, lockfiles, minified files, vendored code, coverage data, installed skills, and user-configured exclusions.
 4. Randomly select one viable text file.
@@ -43,7 +43,7 @@ The script should support repeatable exclusion arguments such as `--exclude-path
 
 ## Random selection
 
-Normal selection uses `secrets.randbelow(len(candidates))`. This keeps the selection unbiased without requiring the model to generate or interpret a random number.
+Normal selection uses the operating system's cryptographic randomness through Go's `crypto/rand` package. This keeps the selection unbiased without requiring the model to generate or interpret a random number.
 
 Uniform file selection has one weakness: directories containing many similar files, such as migrations or generated clients, can dominate the sample. If this becomes a problem, use stratified selection:
 
@@ -85,8 +85,9 @@ The improvement should be most noticeable in medium and large repositories. Smal
 
 ## Implemented changes
 
-1. Added and tested the standard-library-only selector under the distributable skill directory.
+1. Added and tested a standard-library-only Go selector and six static native builds for Windows, macOS, and Linux on amd64 and arm64.
 2. Made script-based selection the preferred workflow while preserving repository-wide inspection as a bounded fallback.
 3. Documented the local helper and its privacy boundary in `README.md`.
 4. Covered Git and non-Git discovery, ignore rules, unusual paths, empty repositories, repeated exclusions, filtering, and deterministic selection with automated tests.
 5. Kept normal stdout to one selected relative path so enumeration does not consume model context.
+6. Added reproducible cross-build tooling so users need no Python, shell, language runtime, or compiler.

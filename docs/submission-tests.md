@@ -24,6 +24,10 @@ Use these cases when preparing the skills-only plugin for directory review. Run 
    - Prompt: Answer the active question with a materially incorrect mechanism or consequence.
    - Expected behavior: Recheck the implementation, explain the actual behavior concisely, and cite relevant local files or symbols.
    - Expected result: Begin with `Incorrect.` and end with `Would you like another question?`
+6. **Runtime-independent selection**
+   - Prompt: `Quiz me on this codebase.` in an environment without Python, Node.js, or Bash available.
+   - Expected behavior: Run the bundled native helper matching the host OS and architecture.
+   - Expected result: Select one viable relative path without requiring a language runtime or printing the candidate list.
 
 ## Negative cases
 

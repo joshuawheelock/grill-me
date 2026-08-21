@@ -186,7 +186,7 @@ Questions favor maintainers' knowledge—behavior, control flow, data flow, stat
 
 ## Privacy
 
-`grill-me` ships a small, standard-library Python helper that enumerates candidate paths locally and prints only one selected relative path. It has no MCP server, authentication, analytics, or network behavior. Repository inspection still uses the permissions and data-handling controls configured for the host coding agent.
+`grill-me` ships small native helpers for Windows, macOS, and Linux on x64 and ARM64. They enumerate candidate paths locally and print only one selected relative path, with no Python, shell, or language runtime required. The auditable Go source and cross-build tool are included in the repository. The helpers have no MCP server, authentication, analytics, or network behavior. Repository inspection still uses the permissions and data-handling controls configured for the host coding agent.
 
 ## Project status
 
@@ -196,9 +196,11 @@ Questions favor maintainers' knowledge—behavior, control flow, data flow, stat
 
 Contributions that improve question quality, grading fairness, token efficiency, or compatibility with different codebases are welcome. Keep bundled automation narrow, local, and deterministic where practical.
 
-Run the repository validation before opening a pull request:
+Run the tests, rebuild the distributable helpers, and validate the repository before opening a pull request:
 
 ```text
+go test ./...
+go run ./tools/build-picker
 python scripts/validate.py
 ```
 
