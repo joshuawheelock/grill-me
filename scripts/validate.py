@@ -19,6 +19,7 @@ JSON_FILES = (
 )
 SKILL = ROOT / "skills" / "grill-me" / "SKILL.md"
 OPENAI_YAML = ROOT / "skills" / "grill-me" / "agents" / "openai.yaml"
+PICK_QUIZ_FILE = ROOT / "skills" / "grill-me" / "scripts" / "pick_quiz_file.py"
 
 
 def fail(message: str) -> None:
@@ -113,6 +114,9 @@ def validate() -> None:
         fail("SKILL.md frontmatter name must be grill-me")
     if not re.search(r"^description:\s*\S", metadata, re.MULTILINE):
         fail("SKILL.md frontmatter is missing a description")
+    require_file(PICK_QUIZ_FILE, "grill-me file selector")
+    if "scripts/pick_quiz_file.py" not in skill_text:
+        fail("SKILL.md must route quiz selection through the bundled file selector")
 
     yaml_text = OPENAI_YAML.read_text(encoding="utf-8")
     for relative_asset in re.findall(r'icon_(?:small|large):\s*"([^"]+)"', yaml_text):
@@ -126,6 +130,8 @@ def validate() -> None:
         SKILL,
         OPENAI_YAML,
         ROOT / "docs" / "token-efficient-question-selection.md",
+        PICK_QUIZ_FILE,
+        ROOT / "tests" / "test_pick_quiz_file.py",
         *JSON_FILES,
     ]
     for path in tracked_text:
