@@ -19,6 +19,17 @@ JSON_FILES = (
 )
 SKILL = ROOT / "skills" / "grill-me" / "SKILL.md"
 OPENAI_YAML = ROOT / "skills" / "grill-me" / "agents" / "openai.yaml"
+PICKER_SOURCE = ROOT / "cmd" / "pick-quiz-file" / "main.go"
+PICKER_TEST = ROOT / "cmd" / "pick-quiz-file" / "main_test.go"
+PICKER_BUILDER = ROOT / "tools" / "build-picker" / "main.go"
+PICKER_BINARIES = {
+    "pick-quiz-file-windows-amd64.exe": b"MZ",
+    "pick-quiz-file-windows-arm64.exe": b"MZ",
+    "pick-quiz-file-darwin-amd64": b"\xcf\xfa\xed\xfe",
+    "pick-quiz-file-darwin-arm64": b"\xcf\xfa\xed\xfe",
+    "pick-quiz-file-linux-amd64": b"\x7fELF",
+    "pick-quiz-file-linux-arm64": b"\x7fELF",
+}
 
 
 def fail(message: str) -> None:
@@ -113,6 +124,17 @@ def validate() -> None:
         fail("SKILL.md frontmatter name must be grill-me")
     if not re.search(r"^description:\s*\S", metadata, re.MULTILINE):
         fail("SKILL.md frontmatter is missing a description")
+    require_file(PICKER_SOURCE, "grill-me file selector source")
+    require_file(PICKER_TEST, "grill-me file selector tests")
+    require_file(PICKER_BUILDER, "grill-me file selector builder")
+    for filename, signature in PICKER_BINARIES.items():
+        binary = SKILL.parent / "bin" / filename
+        require_file(binary, f"grill-me native helper {filename}")
+        data = binary.read_bytes()
+        if len(data) < 500_000 or not data.startswith(signature):
+            fail(f"invalid native helper: {binary.relative_to(ROOT)}")
+    if "bin/pick-quiz-file-<os>-<arch>" not in skill_text:
+        fail("SKILL.md must route quiz selection through the bundled file selector")
 
     yaml_text = OPENAI_YAML.read_text(encoding="utf-8")
     for relative_asset in re.findall(r'icon_(?:small|large):\s*"([^"]+)"', yaml_text):
@@ -126,6 +148,10 @@ def validate() -> None:
         SKILL,
         OPENAI_YAML,
         ROOT / "docs" / "token-efficient-question-selection.md",
+        ROOT / "go.mod",
+        PICKER_SOURCE,
+        PICKER_TEST,
+        PICKER_BUILDER,
         *JSON_FILES,
     ]
     for path in tracked_text:

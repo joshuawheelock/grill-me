@@ -172,12 +172,13 @@ The skill asks one question at a time. Once you answer, it grades the response a
 
 When invoked, `grill-me`:
 
-1. Inspects the current codebase and establishes an answer from the implementation.
-2. Randomly selects a substantive topic, avoiding recently asked subjects.
-3. Asks one focused question about how that part of the system works.
-4. Grades your response against the current code, allowing equivalent terminology.
-5. Replies with a simple confirmation when correct, or explains the actual behavior when incorrect.
-6. Offers another question after the current one is resolved.
+1. Selects one viable file locally without sending a repository-wide file listing through the model context.
+2. Traces a substantive behavior from that file into only the related implementation, tests, and configuration needed to establish an answer.
+3. Avoids recently selected files and falls back to broader inspection when a useful subject cannot be found.
+4. Asks one focused question about how that part of the system works.
+5. Grades your response against the current code, allowing equivalent terminology.
+6. Replies with a simple confirmation when correct, or explains the actual behavior when incorrect.
+7. Offers another question after the current one is resolved.
 
 ## What it tests
 
@@ -185,7 +186,7 @@ Questions favor maintainers' knowledge—behavior, control flow, data flow, stat
 
 ## Privacy
 
-`grill-me` is instruction-only: it ships no MCP server, executable skill scripts, authentication, or analytics. It asks the host coding agent to inspect the current repository using the permissions and data-handling controls already configured for that host.
+`grill-me` ships small native helpers for Windows, macOS, and Linux on x64 and ARM64. They enumerate candidate paths locally and print only one selected relative path, with no Python, shell, or language runtime required. The auditable Go source and cross-build tool are included in the repository. The helpers have no MCP server, authentication, analytics, or network behavior. Repository inspection still uses the permissions and data-handling controls configured for the host coding agent.
 
 ## Project status
 
@@ -193,15 +194,17 @@ Questions favor maintainers' knowledge—behavior, control flow, data flow, stat
 
 ## Contributing
 
-Contributions that improve question quality, grading fairness, or compatibility with different codebases are welcome. Keep the skill instruction-only unless a script is necessary for deterministic behavior.
+Contributions that improve question quality, grading fairness, token efficiency, or compatibility with different codebases are welcome. Keep bundled automation narrow, local, and deterministic where practical.
 
-Run the repository validation before opening a pull request:
+Run the tests, rebuild the distributable helpers, and validate the repository before opening a pull request:
 
 ```text
+go test ./...
+go run ./tools/build-picker
 python scripts/validate.py
 ```
 
-Potential post-alpha improvements are tracked in the [question-selection roadmap](docs/token-efficient-question-selection.md).
+The design and tradeoffs behind token-efficient selection are documented in the [question-selection roadmap](docs/token-efficient-question-selection.md).
 The public-directory review cases are prepared in [plugin submission tests](docs/submission-tests.md).
 
 ## License

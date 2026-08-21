@@ -1,18 +1,18 @@
 # Token-Efficient Question Selection
 
-> Status: Post-alpha design proposal. This optimization is not part of `v0.1.0`.
+> Status: Implemented after `v0.1.0` as native helpers in `skills/grill-me/bin/`, with source in `cmd/pick-quiz-file/`.
 
 ## Opportunity
 
 The current `grill-me` workflow asks the agent to inspect enough of the repository to build a private pool of viable subjects. This produces strong questions, but broad exploration can consume unnecessary context in medium and large repositories.
 
-A bundled script could provide a random, viable file as the starting point for investigation. The selected file would seed the question rather than limit its scope. From that file, the agent could identify a meaningful method, type, state transition, or behavior and then use targeted searches to inspect callers, callees, tests, configuration, and downstream effects.
+The bundled script provides a random, viable file as the starting point for investigation. The selected file seeds the question rather than limiting its scope. From that file, the agent identifies a meaningful method, type, state transition, or behavior and then uses targeted searches to inspect callers, callees, tests, configuration, and downstream effects.
 
 The existing repository-wide workflow should remain available as a fallback.
 
 ## Proposed workflow
 
-1. Run `scripts/pick_quiz_file.py` against the current repository.
+1. Run the skill-bundled native helper for the current OS and architecture against the current repository.
 2. Build the candidate file array inside the script.
 3. Exclude dependencies, generated output, binaries, lockfiles, minified files, vendored code, coverage data, installed skills, and user-configured exclusions.
 4. Randomly select one viable text file.
@@ -43,7 +43,7 @@ The script should support repeatable exclusion arguments such as `--exclude-path
 
 ## Random selection
 
-For a simple first version, select a file using `secrets.randbelow(len(candidates))`. This keeps the selection unbiased without requiring the model to generate or interpret a random number.
+Normal selection uses the operating system's cryptographic randomness through Go's `crypto/rand` package. This keeps the selection unbiased without requiring the model to generate or interpret a random number.
 
 Uniform file selection has one weakness: directories containing many similar files, such as migrations or generated clients, can dominate the sample. If this becomes a problem, use stratified selection:
 
@@ -53,7 +53,7 @@ Uniform file selection has one weakness: directories containing many similar fil
 
 This preserves randomness while producing broader coverage of the system.
 
-An optional deterministic seed may be useful for automated tests, but normal quiz operation should remain nondeterministic.
+The `--seed` option provides deterministic selection for automated tests, while normal quiz operation remains nondeterministic.
 
 ## Agent behavior after selection
 
@@ -80,15 +80,14 @@ The improvement should be most noticeable in medium and large repositories. Smal
 - **File-count bias:** Add module-first stratified selection if repeated directories dominate.
 - **Questions that are too local:** Require the agent to inspect relevant relationships before asking the question.
 - **Missing ignored but important files:** Allow project-specific exclusions and inclusions if real usage demonstrates the need.
-- **Tool or Git unavailability:** Retain filesystem traversal and the current instruction-only behavior as fallbacks.
+- **Tool or Git unavailability:** Retain filesystem traversal and repository-wide inspection as fallbacks.
 - **Repeated subjects:** Pass previously selected paths back to the script and continue tracking question subjects in the conversation.
 
-## Proposed changes
+## Implemented changes
 
-If adopted:
-
-1. Add and test `scripts/pick_quiz_file.py` using only the Python standard library where practical.
-2. Update `SKILL.md` to make script-based selection the preferred starting path and preserve the current workflow as fallback.
-3. Update `README.md` to describe the optimization and remove the statement that the skill is instruction-only.
-4. Test Git and non-Git repositories, ignored files, unusual paths, empty repositories, repeated exclusions, and repositories dominated by generated or migration files.
-5. Validate the complete skill with the `skill-creator` validator.
+1. Added and tested a standard-library-only Go selector and six static native builds for Windows, macOS, and Linux on amd64 and arm64.
+2. Made script-based selection the preferred workflow while preserving repository-wide inspection as a bounded fallback.
+3. Documented the local helper and its privacy boundary in `README.md`.
+4. Covered Git and non-Git discovery, ignore rules, unusual paths, empty repositories, repeated exclusions, filtering, and deterministic selection with automated tests.
+5. Kept normal stdout to one selected relative path so enumeration does not consume model context.
+6. Added reproducible cross-build tooling so users need no Python, shell, language runtime, or compiler.
